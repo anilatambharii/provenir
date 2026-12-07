@@ -4,9 +4,101 @@ All notable changes to Provenir are documented here.
 
 ---
 
-## Unreleased — Supply-Chain Model Scanner
+## v0.8.0 — Supply-Chain, Corpus, and Regulatory Trust (2026)
 
-Static model artifact scanning as a first-class trust primitive.
+Extends the trust layer from the training run to everything around it: the
+model artifact, the retrieval corpus, the fine-tuning chain, and the regulatory
+paperwork. v0.7.0 was not released separately; its work ships here.
+
+### Promotion gate (`provenir.governance.promotion_gate`)
+
+`PromotionGate(...)` evaluates a `ModelPassport` against a configurable set of
+checks before promotion to a target stage: supply-chain scan, retraction, PII,
+contamination, signing, and validity windows. Every check is opt-in; a gate
+with defaults always passes. `evaluate()` returns a `PromotionResult` with
+per-check `PromotionCheck` entries; `load_and_gate()` raises `PromotionBlocked`.
+
+New CLI command: **`provenir gate promote`**.
+
+### RAG corpus trust (`provenir.governance.rag_corpus`)
+
+`RAGCorpusScanner.scan(path)` checks a retrieval corpus for PII, retracted DOIs,
+and train/RAG overlap (SHA-256 content hashing). The result rolls up into a
+`CorpusComponent` for the BOM; `gate_rag_corpus()` raises `RAGCorpusBlocked`
+on protected stages.
+
+New CLI command: **`provenir rag-corpus scan`**.
+
+### Retraction monitor (`provenir.governance.retraction`)
+
+`RetractionMonitor.check(dois)` flags training-corpus DOIs found in a
+known-retracted set. The `RetractionComponent` is signed into the BOM;
+`gate_retraction()` raises `RetractionBlocked` on protected stages.
+
+New CLI command: **`provenir retraction check`**.
+
+### Hub passport verifier (`provenir.governance.hub_verify`)
+
+`HubPassportVerifier` / `verify_model_dir()` recompute a composite hash over a
+model directory's weight files (`.bin`, `.safetensors`, `.pt`, `.ckpt`,
+`.gguf`) and compare it to the BOM embedded in the stored passport.
+
+New CLI command: **`provenir passport verify-hub`**.
+
+### Fine-tune lineage signing (`provenir.governance.lineage`)
+
+`link_parent()` records the parent BOM's content hash in
+`parent_passport_hash`. Because that field is inside the signed content, the
+chain (base → SFT → RLHF → adapter → production) is tamper-evident;
+`LineageVerifier` walks and checks it.
+
+New CLI command: **`provenir lineage show`**.
+
+### DSSE signing and SBOM export
+
+- `provenir.governance.sigstore_signing`: `sign_dsse()` / `verify_dsse()` wrap
+  passports in a DSSE envelope (offline HMAC-SHA256 variant; optional
+  Sigstore/Rekor submission). CLI: **`provenir passport sign-dsse`**.
+- `provenir.governance.export`: `export_passport()` emits CycloneDX 1.5 or
+  SPDX 3.0 JSON, stdlib only. CLI: **`provenir passport export`**.
+
+### Regulation-as-code evidence (`provenir.governance.regulation`)
+
+`RegulationGenerator` turns a signed passport into an EU AI Act Art. 53 /
+Annex XII training-data summary, an Annex IV technical-documentation skeleton,
+and a coverage report. No value is fabricated: anything the BOM can't supply is
+marked `MISSING` with a note on what to provide. Evidence generation is a
+documentation aid, not a compliance determination.
+
+New CLI commands: **`provenir regulation art53 | annex-iv | fda-pccp | nist-rmf`**.
+
+### Acquisition package (`provenir.governance.acquisition`)
+
+`generate_acquisition_package()` bundles the passport, scan, regulatory
+evidence, reward validity, contamination, reproducibility, retraction, and
+lineage results into one signed due-diligence package.
+
+New CLI command: **`provenir export acquisition-package`**.
+
+### RLVR diagnostics (`provenir.environments`)
+
+- `reward_validity`: `RewardValidityHarness` runs short ablations under
+  degenerate reward controls (random, constant, format-only, length, …) to test
+  whether gains come from the reward or from pre-trained priors.
+  `gate_reward_validity()` raises `RewardValidityBlocked`.
+  CLI: **`provenir reward-validity`**.
+- `tim`: `TIMDetector` measures KL divergence between training-time and
+  inference-time log-probs on held-out probes to flag training–inference
+  mismatch. `gate_tim()` raises `TIMBlocked`. CLI: **`provenir tim-check`**.
+
+### REST API and dashboard
+
+- `src/provenir/server/app.py`: new endpoints `/scan`, `/passport/load`,
+  `/passport/verify`, `/gate/promote`, `/rag-corpus/scan`, `/retraction/check`,
+  `/regulation`. Pydantic models moved to module level (fixes Pydantic v2
+  ForwardRef resolution).
+- `src/provenir/server/static/dashboard.html`: single-page dashboard covering
+  the trust primitives.
 
 ### Supply-chain scanner (`provenir.governance.scan`)
 
@@ -33,7 +125,8 @@ unsafe. Supports EU AI Act Art. 15 (cybersecurity/robustness) and OWASP LLM03/LL
 
 ### Test suite
 
-- 20+ new tests in `tests/test_scan.py` — all passing.
+- 1,516 tests total, with new suites for every module in this release
+  (including 20+ in `tests/test_scan.py`).
 - ruff + mypy --strict clean, zero breaking changes.
 
 ---
