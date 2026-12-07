@@ -4,7 +4,7 @@
 [![PyPI](https://img.shields.io/pypi/v/provenir.svg)](https://pypi.org/project/provenir/)
 [![Python](https://img.shields.io/pypi/pyversions/provenir.svg)](https://pypi.org/project/provenir/)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-1153%20passing-brightgreen.svg)](https://github.com/anilatambharii/provenir/actions)
+[![Tests](https://img.shields.io/badge/tests-1516%20passing-brightgreen.svg)](https://github.com/anilatambharii/provenir/actions)
 [![Docs](https://img.shields.io/badge/docs-online-blue.svg)](https://anilatambharii.github.io/provenir)
 
 **The trust layer for model post-training — reproducible, evaluation-first orchestration for LLM fine-tuning and RL.**
@@ -24,7 +24,7 @@ pip install "provenir[train]"          # SFT + DPO + LoRA / QLoRA via TRL
 pip install "provenir[all]"            # Everything
 ```
 
-> **v0.6.0** · Apache-2.0 · Python ≥ 3.11 · zero breaking changes
+> **v0.8.0** · Apache-2.0 · Python ≥ 3.11 · zero breaking changes
 
 ---
 
@@ -82,8 +82,7 @@ response-length explosion, GRPO advantage collapse, reward-std collapse, reward
 spikes, and gradient explosion. The **reward-hacking detector** catches the #1
 RL failure mode — length inflation, format exploits, test tampering
 (`unittest.skip` / `sys.exit(0)` / monkeypatch), verifier gaming, proxy-reward
-divergence, degenerate repetition, and advantage collapse. No other OSS RL
-framework ships RL-native observability.
+divergence, degenerate repetition, and advantage collapse.
 
 ### B. Contamination-safe trustworthy eval + judge calibration
 
@@ -118,8 +117,9 @@ Passport / BOM** (`provenir.governance.bom`, `provenir.governance.passport`) is
 a signed (HMAC-SHA256), portable Bill-of-Materials of exactly what data, code,
 evals, and config produced a model — with compliance risk flags
 (`unscanned_pii`, `contaminated_eval`, `unknown_license`). Maps directly to
-**EU AI Act Article 12** (tamper-proof audit trails + model lineage, enforced
-Aug 2, 2026).
+**EU AI Act Article 12** record-keeping (tamper-evident audit trails + model
+lineage). Application dates for high-risk obligations were revised by the 2026
+Digital Omnibus; check the current timeline for your system's category.
 
 ### The `import provenir` wrapper — the viral 3-line substrate
 
@@ -888,7 +888,7 @@ python -m pytest -q
 
 The project enforces strict type-checking (`mypy --strict`), ruff linting
 (E, F, I rules, line-length 100), and comprehensive test coverage of all
-core logic across 1,153 tests.
+core logic across 1,516 tests.
 
 ---
 
@@ -896,19 +896,19 @@ core logic across 1,153 tests.
 
 | Component | Status |
 |---|---|
-| Core manifests + reproducibility | Production-ready |
-| Evaluation pipeline | Production-ready |
-| PII / governance / audit | Production-ready |
-| RL Flight Recorder + reward-hacking detection | Production-ready |
-| Contamination firewall + canary vaults | Production-ready |
-| Judge calibration | Production-ready |
-| Deterministic replay + lineage DAG | Production-ready |
-| Signed Model Passport / BOM | Production-ready |
-| Loop Doctor (differential diagnosis) | Production-ready |
-| Agentic environments (multi-turn tool-use) | Production-ready |
-| Webhook / Slack alerts | Production-ready |
-| Self-contained HTML run reports | Production-ready |
-| Passport-signed Hub push | Production-ready |
+| Core manifests + reproducibility | Stable |
+| Evaluation pipeline | Stable |
+| PII / governance / audit | Stable |
+| RL Flight Recorder + reward-hacking detection | Stable |
+| Contamination firewall + canary vaults | Stable |
+| Judge calibration | Stable |
+| Deterministic replay + lineage DAG | Stable |
+| Signed Model Passport / BOM | Stable |
+| Loop Doctor (differential diagnosis) | Stable |
+| Agentic environments (multi-turn tool-use) | Stable |
+| Webhook / Slack alerts | Stable |
+| Self-contained HTML run reports | Stable |
+| Passport-signed Hub push | Stable |
 | Verifiable-reward environments (RLVR) | Beta |
 | RL orchestration (GRPO / DAPO / GSPO) | Beta |
 | Backend adapters (verl / TRL / Unsloth) | Beta |
@@ -929,7 +929,9 @@ core logic across 1,153 tests.
 
 - ✅ **v0.4** — Loop Doctor · Agentic Environments · Multi-turn credit assignment
 - ✅ **v0.5** — Webhook alerts · HTML run reports · Passport-signed Hub push · Interactive dashboard
-- **v0.6** — Streaming training events via WebSocket · live flight-recorder dashboard · reward model training
+- ✅ **v0.6** — Verifier-reliability harness
+- ✅ **v0.8** — Supply-chain model scanner · RAG corpus trust · Promotion gate CI · Hub passport verifier · Regulation-as-code evidence
+- **Next** — Streaming training events via WebSocket · live flight-recorder dashboard · reward model training
 - **v1.0** — Production SLAs · enterprise governance controls · HIPAA/SOC2 audit trail · multi-tenant serving
 
 ---
@@ -989,6 +991,6 @@ If you use Provenir in research, please cite:
   title  = {Provenir: An Open-Source Trust Layer for Model Post-Training},
   year   = {2026},
   url    = {https://github.com/anilatambharii/provenir},
-  note   = {v0.6.0}
+  note   = {v0.8.0}
 }
 ```
